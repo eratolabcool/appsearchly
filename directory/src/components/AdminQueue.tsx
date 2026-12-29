@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { PlanTier, Project, ProjectStatus } from '@/lib/types';
+import { validateSafeHttpUrl } from '@/lib/validation';
 
 type FilterStatus = 'all' | ProjectStatus;
 
@@ -238,6 +239,7 @@ export function AdminQueue() {
         <div className="space-y-4">
           {items.map((item) => {
             const busy = busyId === item.id;
+            const safeUrl = validateSafeHttpUrl(item.url);
             return (
               <div
                 key={item.id}
@@ -270,14 +272,20 @@ export function AdminQueue() {
                       <span>
                         Slug: <code className="text-slate-700">{item.slug}</code>
                       </span>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
-                      >
-                        {item.url} <ExternalLink className="h-3 w-3" />
-                      </a>
+                      {safeUrl.ok ? (
+                        <a
+                          href={safeUrl.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                        >
+                          {safeUrl.url} <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 text-rose-700">
+                          Unsafe URL blocked
+                        </span>
+                      )}
                       {item.status === 'published' ? (
                         <Link
                           href={`/tools/${item.slug}`}

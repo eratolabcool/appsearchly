@@ -35,7 +35,8 @@ export function buildSoftwareApplicationJsonLd(project: PublicProject) {
   }
 
   if (project.img_url || project.avatar_url) {
-    data.image = project.img_url || project.avatar_url;
+    const rawImg = project.img_url || project.avatar_url;
+    data.image = rawImg && rawImg.startsWith('/') ? buildCanonicalUrl(rawImg) : rawImg;
   }
 
   return data;

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SubmitPage() {
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const categories = await repo.listCategories();
 
   return (

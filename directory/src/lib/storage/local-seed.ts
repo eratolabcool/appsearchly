@@ -457,6 +457,8 @@ export function createLocalSeedRepository(options: LocalSeedOptions = {}): Direc
         summary: null,
         avatar_url: payload.avatar_url,
         img_url: payload.img_url,
+        logo_key: payload.logo_key ?? null,
+        screenshot_key: payload.screenshot_key ?? null,
         icon: '🚀',
         author_name: payload.name,
         author_avatar_url: payload.avatar_url,

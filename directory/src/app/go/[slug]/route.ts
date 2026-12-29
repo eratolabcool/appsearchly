@@ -13,7 +13,7 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid tool slug.' }, { status: 400 });
   }
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const project = await repo.getPublishedProjectBySlug(slug);
   if (!project) {
     return NextResponse.json({ error: 'Listing not found.' }, { status: 404 });

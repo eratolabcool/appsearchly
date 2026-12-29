@@ -1,3 +1,4 @@
+import { isValidMediaKey } from './storage/r2';
 import type { PlanTier, Project, ProjectStatus, PublicProject, SubmissionPayload } from './types';
 
 const CONTROL_CHAR_RE = /[\u0000-\u001F\u007F]/;
@@ -55,6 +56,26 @@ export function validateSafeHttpUrl(
   }
 
   return { ok: true, url: parsed.toString() };
+}
+
+export function validateSafeImageUrl(
+  raw: string | null | undefined
+): { ok: true; url: string } | { ok: false; reason: string } {
+  if (typeof raw !== 'string') {
+    return { ok: false, reason: 'Image URL is required.' };
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: false, reason: 'Image URL cannot be empty.' };
+  }
+  if (trimmed.startsWith('/api/media/')) {
+    const key = trimmed.slice('/api/media/'.length);
+    if (isValidMediaKey(key)) {
+      return { ok: true, url: `/api/media/${key}` };
+    }
+    return { ok: false, reason: 'Uploaded media URL path is invalid.' };
+  }
+  return validateSafeHttpUrl(trimmed);
 }
 
 export function normalizeComparableUrl(raw: string): string {
@@ -168,7 +189,7 @@ export function validateSubmission(
 
   let avatar_url: string | null = null;
   if (typeof body.avatar_url === 'string' && body.avatar_url.trim().length > 0) {
-    const check = validateSafeHttpUrl(body.avatar_url);
+    const check = validateSafeImageUrl(body.avatar_url);
     if (!check.ok) {
       fieldErrors.avatar_url = `Logo URL invalid: ${check.reason}`;
     } else {
@@ -178,11 +199,31 @@ export function validateSubmission(
 
   let img_url: string | null = null;
   if (typeof body.img_url === 'string' && body.img_url.trim().length > 0) {
-    const check = validateSafeHttpUrl(body.img_url);
+    const check = validateSafeImageUrl(body.img_url);
     if (!check.ok) {
       fieldErrors.img_url = `Screenshot URL invalid: ${check.reason}`;
     } else {
       img_url = check.url;
+    }
+  }
+
+  let logo_key: string | null = null;
+  if (typeof body.logo_key === 'string' && body.logo_key.trim().length > 0) {
+    const trimmedKey = body.logo_key.trim();
+    if (!isValidMediaKey(trimmedKey)) {
+      fieldErrors.avatar_url = 'Uploaded logo key is invalid.';
+    } else {
+      logo_key = trimmedKey;
+    }
+  }
+
+  let screenshot_key: string | null = null;
+  if (typeof body.screenshot_key === 'string' && body.screenshot_key.trim().length > 0) {
+    const trimmedKey = body.screenshot_key.trim();
+    if (!isValidMediaKey(trimmedKey)) {
+      fieldErrors.img_url = 'Uploaded screenshot key is invalid.';
+    } else {
+      screenshot_key = trimmedKey;
     }
   }
 
@@ -214,6 +255,8 @@ export function validateSubmission(
       submitted_email: email.toLowerCase(),
       avatar_url,
       img_url,
+      logo_key,
+      screenshot_key,
       plan_tier: 'free',
     },
   };

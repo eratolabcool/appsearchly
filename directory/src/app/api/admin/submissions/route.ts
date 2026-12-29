@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const statusParam = url.searchParams.get('status')?.trim().toLowerCase() || 'all';
   const status: ProjectStatus | 'all' = isValidProjectStatus(statusParam) ? statusParam : 'all';
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const items = await repo.listAllProjectsForAdmin(status);
   const counts = {
     all: items.length,
@@ -106,7 +106,7 @@ export async function PATCH(request: Request) {
     patch.sort = Math.floor(sortNum);
   }
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const updated = await repo.updateProjectAdmin(patch);
   if (!updated.ok) {
     return NextResponse.json({ error: updated.error }, { status: 404 });

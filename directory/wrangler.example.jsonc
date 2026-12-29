@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "appsearchly-directory",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-07-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NEXT_PUBLIC_WEB_URL": "https://appsearchly.com",
+    "DIRECTORY_STORAGE_MODE": "d1"
+  }
+
+  // Copy this file to wrangler.jsonc (gitignored — NEVER commit real IDs or secrets)
+  // and uncomment the bindings below after creating your D1 database and R2 bucket:
+  //
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "appsearchly-directory",
+  //     "database_id": "<YOUR_CLOUDFLARE_D1_DATABASE_ID>"
+  //   }
+  // ],
+  //
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MEDIA_BUCKET",
+  //     "bucket_name": "appsearchly-media"
+  //   }
+  // ],
+  //
+  // Optional: set NEXT_PUBLIC_R2_PUBLIC_URL under "vars" if serving uploads via a public
+  // R2 custom domain (e.g. "https://media.appsearchly.com"). When unset, images are served
+  // through GET /api/media/[...key] with X-Content-Type-Options: nosniff.
+  //
+  // Required secret (set via `wrangler secret put ADMIN_TOKEN` — NEVER commit values):
+  //   - ADMIN_TOKEN   (>= 32 random chars; protects /admin and /api/admin/submissions)
+}

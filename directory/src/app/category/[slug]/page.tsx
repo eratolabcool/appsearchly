@@ -16,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const category = await repo.getCategoryBySlug(slug);
   if (!category) {
     return { title: 'Category Not Found', robots: { index: false, follow: false } };
@@ -39,7 +39,7 @@ export default async function CategoryPage({
   const sp = await searchParams;
   const page = Math.max(1, Number.parseInt(sp.page || '1', 10) || 1);
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const category = await repo.getCategoryBySlug(slug);
   if (!category) {
     notFound();

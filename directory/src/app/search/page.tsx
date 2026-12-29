@@ -24,7 +24,7 @@ export default async function SearchPage({
   const category = params.category?.trim() || undefined;
   const page = Math.max(1, Number.parseInt(params.page || '1', 10) || 1);
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const [categories, results] = await Promise.all([
     repo.listCategories(),
     repo.searchPublishedProjects({
@@ -104,15 +104,29 @@ export default async function SearchPage({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <p className="text-base font-semibold text-slate-700">No matching tools found.</p>
-            <p className="mt-2 text-sm text-slate-500">
-              Try a broader keyword or browse all{' '}
-              <Link href="/categories" className="font-medium text-indigo-600 hover:underline">
-                categories
-              </Link>
-              .
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <p className="text-lg font-semibold text-slate-900">
+              {query ? 'No matching tools found.' : 'No tools published yet.'}
             </p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              {query
+                ? 'Try a broader keyword, browse categories, or submit the tool you were looking for.'
+                : 'Be among the first products indexed on AppSearchly by submitting your tool for review.'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/submit"
+                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+              >
+                Submit Your Tool
+              </Link>
+              <Link
+                href="/categories"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-indigo-300 transition-colors"
+              >
+                Browse Categories
+              </Link>
+            </div>
           </div>
         )}
 

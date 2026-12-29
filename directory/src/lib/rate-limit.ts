@@ -64,6 +64,11 @@ export const submitRateLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
 });
 
+export const uploadRateLimiter = createRateLimiter({
+  maxRequests: 20,
+  windowMs: 10 * 60 * 1000,
+});
+
 export function getClientIp(request: Request): string {
   const cfIp = request.headers.get('cf-connecting-ip')?.trim();
   if (cfIp) return cfIp;

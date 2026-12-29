@@ -19,5 +19,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", ".local-data"]
+  "exclude": ["node_modules", ".next", ".open-next", ".wrangler", ".local-data"]
 }

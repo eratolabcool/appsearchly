@@ -32,7 +32,7 @@ export type AdminUpdateResult =
   | { ok: false; reason: 'not_found'; error: string };
 
 export interface DirectoryRepository {
-  readonly mode: 'local-seed' | 'supabase';
+  readonly mode: 'd1' | 'local-seed' | 'supabase';
   listCategories(): Promise<Category[]>;
   getCategoryBySlug(slug: string): Promise<Category | null>;
   listPublishedProjects(options?: ListPublishedOptions): Promise<PaginatedResult<PublicProject>>;

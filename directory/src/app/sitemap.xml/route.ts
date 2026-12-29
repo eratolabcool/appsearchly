@@ -4,7 +4,7 @@ import { getDirectoryRepository } from '@/lib/storage';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const [categories, tools] = await Promise.all([
     repo.listCategories(),
     repo.listAllPublishedForSitemap(),

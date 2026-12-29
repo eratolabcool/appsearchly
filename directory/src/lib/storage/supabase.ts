@@ -110,6 +110,12 @@ function mapRow(row: DbProjectRow): Project {
   };
 }
 
+export function isPostgresUniqueError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const code = (error as { code?: unknown }).code;
+  return code === '23505';
+}
+
 function sanitizePostgrestLike(input: string): string {
   return input.replace(/[%_,()]/g, ' ').trim();
 }
@@ -395,6 +401,14 @@ export function createSupabaseRepository(url: string, key: string): DirectoryRep
         .single();
 
       if (error || !data) {
+        if (isPostgresUniqueError(error)) {
+          return {
+            ok: false,
+            reason: 'duplicate_slug',
+            existingSlug: slug,
+            error: `A listing with slug "${slug}" or name "${payload.name}" already exists.`,
+          };
+        }
         throw error || new Error('Failed to create pending submission.');
       }
 

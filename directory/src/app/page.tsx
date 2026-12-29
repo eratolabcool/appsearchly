@@ -17,7 +17,7 @@ export default async function HomePage({
   const activeCategorySlug = params.category?.trim() || undefined;
   const page = Math.max(1, Number.parseInt(params.page || '1', 10) || 1);
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const [stats, categories, featured, listing] = await Promise.all([
     repo.getStats(),
     repo.listCategories(),
@@ -52,11 +52,21 @@ export default async function HomePage({
             </h1>
 
             <p className="mt-4 text-lg leading-relaxed text-slate-600">
-              Explore{' '}
-              <span className="font-bold text-slate-900">{stats.publishedCount}</span> curated
-              products across{' '}
-              <span className="font-bold text-slate-900">{stats.categoryCount}</span> categories —
-              vetted for quality, usefulness, and discovery.
+              {stats.publishedCount > 0 ? (
+                <>
+                  Explore{' '}
+                  <span className="font-bold text-slate-900">{stats.publishedCount}</span> curated
+                  products across{' '}
+                  <span className="font-bold text-slate-900">{stats.categoryCount}</span> categories
+                  — vetted for quality, usefulness, and discovery.
+                </>
+              ) : (
+                <>
+                  A fresh curated directory across{' '}
+                  <span className="font-bold text-slate-900">{stats.categoryCount}</span> categories
+                  — now open for founding tool submissions.
+                </>
+              )}
             </p>
 
             <div className="mt-8">
@@ -142,17 +152,37 @@ export default async function HomePage({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <p className="text-base font-semibold text-slate-700">
-              No published listings in this category yet.
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <p className="mt-4 text-lg font-semibold text-slate-900">
+              {activeCategory
+                ? `No published listings in ${activeCategory.name} yet.`
+                : 'No tools published yet — be the first!'}
             </p>
-            <p className="mt-2 text-sm text-slate-500">
-              Know a great tool that belongs here?{' '}
-              <Link href="/submit" className="font-medium text-indigo-600 hover:underline">
-                Submit it for review
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              {activeCategory
+                ? 'Know a great product that fits this category? Submit it for editorial review.'
+                : 'AppSearchly starts clean with curated categories. Submit your AI app, tool, or game to appear on the homepage once reviewed.'}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/submit"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+              >
+                <span>Submit Your Tool</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              .
-            </p>
+              {activeCategory ? (
+                <Link
+                  href="/"
+                  className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-indigo-300 transition-colors"
+                >
+                  View all categories
+                </Link>
+              ) : null}
+            </div>
           </div>
         )}
 

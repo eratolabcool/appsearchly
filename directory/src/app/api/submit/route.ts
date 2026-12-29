@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const categories = await repo.listCategories();
   const validCategoryNames = categories.map((c) => c.name);
 

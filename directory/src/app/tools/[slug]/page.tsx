@@ -29,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const project = await repo.getPublishedProjectBySlug(slug);
 
   if (!project) {
@@ -61,7 +61,7 @@ export default async function ToolDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const repo = getDirectoryRepository();
+  const repo = await getDirectoryRepository();
   const project = await repo.getPublishedProjectBySlug(slug);
 
   if (!project) {

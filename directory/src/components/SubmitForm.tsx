@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Lock, Sparkles, Star, Send } from 'lucide-react';
+import { CheckCircle2, Lock, Sparkles, Star, Send, Upload, X } from 'lucide-react';
 
 interface SubmitFormProps {
   categories: string[];
 }
+
+const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const MAX_CLIENT_BYTES = 2 * 1024 * 1024;
 
 export function SubmitForm({ categories }: SubmitFormProps) {
   const [name, setName] = useState('');
@@ -17,13 +20,89 @@ export function SubmitForm({ categories }: SubmitFormProps) {
   const [tags, setTags] = useState('');
   const [submittedEmail, setSubmittedEmail] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [logoKey, setLogoKey] = useState<string | null>(null);
   const [imgUrl, setImgUrl] = useState('');
+  const [screenshotKey, setScreenshotKey] = useState<string | null>(null);
+  const [uploadingField, setUploadingField] = useState<'logo' | 'screenshot' | null>(null);
+  const [uploadErrors, setUploadErrors] = useState<{ logo?: string; screenshot?: string }>({});
   const [websiteConfirm, setWebsiteConfirm] = useState(''); // Honeypot
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ slug: string; name: string; status: string } | null>(null);
+
+  async function handleImageUpload(
+    field: 'logo' | 'screenshot',
+    event: ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setUploadErrors((prev) => ({ ...prev, [field]: undefined }));
+
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [field]: 'Only PNG, JPEG, or WebP images are allowed (no SVG).',
+      }));
+      return;
+    }
+
+    if (file.size > MAX_CLIENT_BYTES) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [field]: 'Image exceeds maximum size of 2 MB.',
+      }));
+      return;
+    }
+
+    setUploadingField(field);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('website_confirm', websiteConfirm);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.ok || !data?.url || !data?.key) {
+        setUploadErrors((prev) => ({
+          ...prev,
+          [field]: data?.error || 'Image upload failed. You can paste an external https:// URL instead.',
+        }));
+        return;
+      }
+
+      if (field === 'logo') {
+        setAvatarUrl(String(data.url));
+        setLogoKey(String(data.key));
+        setFieldErrors((prev) => {
+          const next = { ...prev };
+          delete next.avatar_url;
+          return next;
+        });
+      } else {
+        setImgUrl(String(data.url));
+        setScreenshotKey(String(data.key));
+        setFieldErrors((prev) => {
+          const next = { ...prev };
+          delete next.img_url;
+          return next;
+        });
+      }
+    } catch {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [field]: 'Network error while uploading image. You can paste an external https:// URL instead.',
+      }));
+    } finally {
+      setUploadingField(null);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -45,6 +124,8 @@ export function SubmitForm({ categories }: SubmitFormProps) {
           submitted_email: submittedEmail,
           avatar_url: avatarUrl,
           img_url: imgUrl,
+          logo_key: logoKey,
+          screenshot_key: screenshotKey,
           plan_tier: 'free',
           website_confirm: websiteConfirm,
         }),
@@ -93,7 +174,10 @@ export function SubmitForm({ categories }: SubmitFormProps) {
               setDescription('');
               setTags('');
               setAvatarUrl('');
+              setLogoKey(null);
               setImgUrl('');
+              setScreenshotKey(null);
+              setUploadErrors({});
             }}
             className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-indigo-300"
           >
@@ -250,59 +334,135 @@ export function SubmitForm({ categories }: SubmitFormProps) {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
-        <div>
-          <label htmlFor="submitted_email" className="block text-sm font-semibold text-slate-800">
-            Contact Email <span className="text-rose-500">*</span>
-          </label>
-          <input
-            id="submitted_email"
-            name="submitted_email"
-            type="email"
-            required
-            placeholder="you@company.com"
-            value={submittedEmail}
-            onChange={(e) => setSubmittedEmail(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
-          />
-          {fieldErrors.submitted_email ? (
-            <p className="mt-1 text-xs text-rose-600">{fieldErrors.submitted_email}</p>
-          ) : null}
-        </div>
+      <div>
+        <label htmlFor="submitted_email" className="block text-sm font-semibold text-slate-800">
+          Contact Email <span className="text-rose-500">*</span>
+        </label>
+        <input
+          id="submitted_email"
+          name="submitted_email"
+          type="email"
+          required
+          placeholder="you@company.com"
+          value={submittedEmail}
+          onChange={(e) => setSubmittedEmail(e.target.value)}
+          className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+        />
+        {fieldErrors.submitted_email ? (
+          <p className="mt-1 text-xs text-rose-600">{fieldErrors.submitted_email}</p>
+        ) : null}
+      </div>
 
-        <div>
-          <label htmlFor="avatar_url" className="block text-sm font-semibold text-slate-800">
-            Logo URL <span className="font-normal text-slate-400">(optional)</span>
-          </label>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="avatar_url" className="block text-sm font-semibold text-slate-800">
+              Logo <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-colors">
+              <Upload className="h-3.5 w-3.5" />
+              <span>{uploadingField === 'logo' ? 'Uploading...' : 'Upload file'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                disabled={uploadingField !== null}
+                onChange={(e) => void handleImageUpload('logo', e)}
+              />
+            </label>
+          </div>
           <input
             id="avatar_url"
             name="avatar_url"
-            type="url"
-            placeholder="https://.../logo.png"
+            type="text"
+            inputMode="url"
+            placeholder="https://.../logo.png or upload PNG/JPG/WebP"
             value={avatarUrl}
-            onChange={(e) => setAvatarUrl(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            onChange={(e) => {
+              setAvatarUrl(e.target.value);
+              setLogoKey(null);
+            }}
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
+          <p className="text-[11px] text-slate-500">
+            Upload PNG, JPEG, or WebP (max 2 MB, no SVG) or paste an external https:// URL.
+          </p>
+          {logoKey ? (
+            <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800">
+              <span className="truncate">Uploaded: {avatarUrl}</span>
+              <button
+                type="button"
+                aria-label="Clear uploaded logo"
+                onClick={() => {
+                  setAvatarUrl('');
+                  setLogoKey(null);
+                }}
+                className="ml-2 text-emerald-700 hover:text-emerald-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : null}
+          {uploadErrors.logo ? <p className="text-xs text-rose-600">{uploadErrors.logo}</p> : null}
           {fieldErrors.avatar_url ? (
-            <p className="mt-1 text-xs text-rose-600">{fieldErrors.avatar_url}</p>
+            <p className="text-xs text-rose-600">{fieldErrors.avatar_url}</p>
           ) : null}
         </div>
 
-        <div>
-          <label htmlFor="img_url" className="block text-sm font-semibold text-slate-800">
-            Screenshot URL <span className="font-normal text-slate-400">(optional)</span>
-          </label>
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="img_url" className="block text-sm font-semibold text-slate-800">
+              Screenshot <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-indigo-400 hover:text-indigo-700 transition-colors">
+              <Upload className="h-3.5 w-3.5" />
+              <span>{uploadingField === 'screenshot' ? 'Uploading...' : 'Upload file'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                disabled={uploadingField !== null}
+                onChange={(e) => void handleImageUpload('screenshot', e)}
+              />
+            </label>
+          </div>
           <input
             id="img_url"
             name="img_url"
-            type="url"
-            placeholder="https://.../preview.png"
+            type="text"
+            inputMode="url"
+            placeholder="https://.../preview.png or upload PNG/JPG/WebP"
             value={imgUrl}
-            onChange={(e) => setImgUrl(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            onChange={(e) => {
+              setImgUrl(e.target.value);
+              setScreenshotKey(null);
+            }}
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
           />
+          <p className="text-[11px] text-slate-500">
+            Upload PNG, JPEG, or WebP (max 2 MB, no SVG) or paste an external https:// URL.
+          </p>
+          {screenshotKey ? (
+            <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800">
+              <span className="truncate">Uploaded: {imgUrl}</span>
+              <button
+                type="button"
+                aria-label="Clear uploaded screenshot"
+                onClick={() => {
+                  setImgUrl('');
+                  setScreenshotKey(null);
+                }}
+                className="ml-2 text-emerald-700 hover:text-emerald-900"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : null}
+          {uploadErrors.screenshot ? (
+            <p className="text-xs text-rose-600">{uploadErrors.screenshot}</p>
+          ) : null}
           {fieldErrors.img_url ? (
-            <p className="mt-1 text-xs text-rose-600">{fieldErrors.img_url}</p>
+            <p className="text-xs text-rose-600">{fieldErrors.img_url}</p>
           ) : null}
         </div>
       </div>
@@ -380,7 +540,7 @@ export function SubmitForm({ categories }: SubmitFormProps) {
       <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || uploadingField !== null}
           className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 transition-colors"
         >
           <Send className="h-4 w-4" />
