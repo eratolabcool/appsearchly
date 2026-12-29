@@ -1,0 +1,17 @@
+{
+  "name": "appsearchly-radar-cron",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone Cloudflare Worker for AppSearchly scheduled crons (daily acquisition, game opportunity radar, weekly AI article)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx tests/cron-worker.test.ts",
+    "build": "wrangler deploy --dry-run --config wrangler.example.jsonc --outdir dist",
+    "dry-run": "wrangler deploy --dry-run --config wrangler.example.jsonc --outdir dist",
+    "check": "npm run typecheck && npm run test && npm run dry-run"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
