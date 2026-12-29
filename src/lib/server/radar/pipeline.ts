@@ -194,10 +194,10 @@ async function upsertRadarReport(client: Queryable, digest: RadarDigest, markdow
   );
 }
 
-async function pruneOldSnapshots(client: Queryable) {
+async function pruneOldSnapshots(client: Queryable, now: Date) {
   await client.query(
-    `DELETE FROM radar_snapshots WHERE captured_at < now() - ($1 || ' days')::interval`,
-    [String(SNAPSHOT_RETENTION_DAYS)]
+    `DELETE FROM radar_snapshots WHERE captured_at < $1::timestamptz - ($2 || ' days')::interval`,
+    [now, String(SNAPSHOT_RETENTION_DAYS)]
   );
 }
 
@@ -301,7 +301,7 @@ export async function runRadarCron(
         headlines: opportunities.slice(0, 3).map((o) => `${o.title} (${o.score})`)
       };
       await upsertRadarReport(client, digest, formatRadarLarkReport(digest), runAt);
-      await pruneOldSnapshots(client);
+      await pruneOldSnapshots(client, runAt);
 
       return digest;
     });

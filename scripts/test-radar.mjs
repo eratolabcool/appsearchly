@@ -311,7 +311,8 @@ async function testPipeline(connectionString) {
     // 40 天旧快照 → 下一次 run 应被 prune
     await client.query(
       `INSERT INTO radar_snapshots (game_id, source_id, metric, captured_at)
-       SELECT id, 'steam-top', 1000, now() - interval '40 days' FROM radar_games LIMIT 1`
+       SELECT id, 'steam-top', 1000, $1 FROM radar_games LIMIT 1`,
+      [new Date(NOW.getTime() - 40 * DAY)]
     );
     const withOld = await client.query('SELECT count(*)::int AS n FROM radar_snapshots');
 
