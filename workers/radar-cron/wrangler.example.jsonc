@@ -1,0 +1,48 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "appsearchly-cron",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "alias": {
+    "$lib/connectors": "../../src/lib/connectors/index.ts",
+    "$lib/server/repositories/tool-repository": "../../src/lib/server/repositories/tool-repository.ts"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "triggers": {
+    "crons": ["0 0 * * *", "0 2 * * *", "30 0 * * 1"]
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "DATA_SOURCE_MODE": "postgres",
+    "AUTO_APPROVE_MIN_SCORE": "85",
+    "PENDING_ALERT_THRESHOLD": "20",
+    "AUTO_APPROVE_MAX_PER_DAY": "50",
+    "ARTICLE_MODEL": "@cf/meta/llama-3.1-8b-instruct",
+    "ARTICLE_TOP_N": "10"
+  }
+
+  // Copy this file to wrangler.jsonc (gitignored or local-only; never commit real IDs)
+  // and uncomment the hyperdrive block with the EXISTING production Hyperdrive ID
+  // so radar_games, radar_snapshots, radar_reports, and radar_events keep continuity.
+  //
+  // "hyperdrive": [
+  //   {
+  //     "binding": "HYPERDRIVE",
+  //     "id": "<YOUR_CLOUDFLARE_HYPERDRIVE_ID>"
+  //   }
+  // ]
+  //
+  // Required secrets (set via `wrangler secret put` — NEVER commit values):
+  //   - LARK_WEBHOOK_URL   (Feishu daily/radar/weekly digest webhook)
+  //   - ADMIN_API_TOKEN    (>= 32 chars; protects POST /trigger, fails closed if unset)
+  //
+  // Optional secrets:
+  //   - AI_EXTRACTOR_ENDPOINT
+  //   - AI_EXTRACTOR_API_KEY
+}
