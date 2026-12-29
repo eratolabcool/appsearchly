@@ -13,6 +13,8 @@ export interface Project {
   summary: string | null;
   avatar_url: string | null;
   img_url: string | null;
+  logo_key?: string | null;
+  screenshot_key?: string | null;
   icon: string | null;
   author_name: string | null;
   author_avatar_url: string | null;
@@ -64,6 +66,8 @@ export interface SubmissionPayload {
   submitted_email: string;
   avatar_url: string | null;
   img_url: string | null;
+  logo_key?: string | null;
+  screenshot_key?: string | null;
   plan_tier: 'free';
 }
 
