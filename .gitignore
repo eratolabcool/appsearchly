@@ -26,6 +26,9 @@ wrangler.production.generated.jsonc
 .wrangler.secrets.json
 worker-entry.mjs
 
+# Local worker wrangler configs (keep *.example.jsonc templates)
+workers/*/wrangler.jsonc
+
 # TypeScript incremental build info
 *.tsbuildinfo
 
