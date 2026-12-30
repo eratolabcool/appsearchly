@@ -29,6 +29,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/category/mcp-servers" className="hover:text-indigo-600 transition-colors">
+                  MCP Servers
+                </Link>
+              </li>
+              <li>
+                <Link href="/category/agent-skills" className="hover:text-indigo-600 transition-colors">
+                  Agent Skills
+                </Link>
+              </li>
+              <li>
                 <Link href="/categories" className="hover:text-indigo-600 transition-colors">
                   Categories
                 </Link>

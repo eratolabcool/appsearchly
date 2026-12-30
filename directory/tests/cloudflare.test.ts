@@ -170,7 +170,7 @@ describe('Cloudflare storage mode fail-closed guards', () => {
 });
 
 describe('D1 schema & seed integrity', () => {
-  it('loads d1-schema.sql and clean d1-categories-seed.sql (8 categories, 0 projects, idempotent)', () => {
+  it('loads d1-schema.sql and clean d1-categories-seed.sql (12 categories, 0 projects, idempotent)', () => {
     const schemaSql = readFileSync(path.resolve(process.cwd(), 'data', 'd1-schema.sql'), 'utf8');
     const seedSql = readFileSync(
       path.resolve(process.cwd(), 'data', 'd1-categories-seed.sql'),
@@ -185,8 +185,12 @@ describe('D1 schema & seed integrity', () => {
 
       const catCount = (db.prepare('SELECT COUNT(*) AS cnt FROM categories').get() as { cnt: number }).cnt;
       const projCount = (db.prepare('SELECT COUNT(*) AS cnt FROM projects').get() as { cnt: number }).cnt;
-      assert.equal(catCount, 8);
+      const slugs = (
+        db.prepare('SELECT slug FROM categories ORDER BY sort DESC').all() as Array<{ slug: string }>
+      ).map((r) => r.slug);
+      assert.equal(catCount, 12);
       assert.equal(projCount, 0);
+      assert.deepEqual(slugs.slice(0, 4), ['mcp-servers', 'agent-skills', 'games', 'game-tools']);
     } finally {
       db.close();
     }
@@ -222,7 +226,7 @@ describe('D1 schema & seed integrity', () => {
             cnt: number;
           }
         ).cnt;
-        assert.equal(catCount, 8);
+        assert.equal(catCount, 12);
         assert.equal(projCount, 94);
         assert.equal(entityRows, 0);
       } finally {
@@ -250,9 +254,9 @@ describe('D1 repository CRUD, empty states, and UNIQUE -> duplicate mapping', ()
       const repo = createD1Repository(createSqliteD1Adapter(sqlite));
       assert.equal(repo.mode, 'd1');
 
-      // Empty state checks (8 categories, 0 projects)
+      // Empty state checks (12 categories, 0 projects)
       const initialStats = await repo.getStats();
-      assert.equal(initialStats.categoryCount, 8);
+      assert.equal(initialStats.categoryCount, 12);
       assert.equal(initialStats.publishedCount, 0);
       assert.equal(initialStats.featuredCount, 0);
 
@@ -267,8 +271,10 @@ describe('D1 repository CRUD, empty states, and UNIQUE -> duplicate mapping', ()
       assert.equal(emptySearch.total, 0);
 
       const categories = await repo.listCategories();
-      assert.equal(categories.length, 8);
+      assert.equal(categories.length, 12);
       assert.ok(categories.every((c) => c.project_count === 0));
+      assert.equal(categories[0].slug, 'mcp-servers');
+      assert.equal(categories[1].slug, 'agent-skills');
 
       const emptySitemap = buildSitemapXml(
         categories.map((c) => ({ slug: c.slug })),

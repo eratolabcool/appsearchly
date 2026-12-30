@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight, Plug, Puzzle } from 'lucide-react';
 import { Pagination } from '@/components/Pagination';
 import { ProjectCard } from '@/components/ProjectCard';
 import { SearchBar } from '@/components/SearchBar';
@@ -86,11 +86,98 @@ export default async function CategoryPage({
         <SearchBar category={category.slug} placeholder={`Search in ${category.name}...`} compact />
       </div>
 
+      {category.slug === 'mcp-servers' ? (
+        <section className="mb-8 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 sm:p-7">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+              <Plug className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-bold text-slate-900">About MCP Servers</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                The Model Context Protocol (MCP) is an open standard that lets AI assistants and
+                coding agents connect safely to external tools, databases, APIs, and local
+                filesystems. Every server listed here is reviewed for clear documentation, active
+                maintenance, and direct source links.
+              </p>
+              <div className="mt-4 grid gap-4 border-t border-indigo-100/80 pt-4 text-xs text-slate-600 sm:grid-cols-2">
+                <div>
+                  <p className="font-semibold text-slate-800">How do I pick a server?</p>
+                  <p className="mt-1 leading-relaxed">
+                    Open a listing to inspect its repository link, tags, and supported workflow
+                    before adding it to your MCP client configuration.
+                  </p>
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-800">Built an open-source MCP server?</p>
+                  <p className="mt-1 leading-relaxed">
+                    Share it via our submission queue and select the{' '}
+                    <span className="font-semibold text-slate-800">MCP Servers</span> category.{' '}
+                    <Link
+                      href="/submit"
+                      className="font-semibold text-indigo-600 hover:underline"
+                    >
+                      Submit a server &rarr;
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {category.slug === 'agent-skills' ? (
+        <section className="mb-8 rounded-2xl border border-slate-200 bg-slate-50/80 p-6 sm:p-7">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200">
+              <Puzzle className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-bold text-slate-900">Curated Agent Skills</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                Agent Skills are reusable instruction packs, workflow playbooks, and focused tool
+                guides that help AI coding and research agents deliver consistent results. We add
+                entries gradually to keep this collection high-signal and practical.
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {listing.items.length > 0 ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {listing.items.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}
+        </div>
+      ) : category.slug === 'agent-skills' ? (
+        <div className="rounded-2xl border border-dashed border-indigo-200 bg-white px-6 py-16 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+            <Puzzle className="h-6 w-6" />
+          </div>
+          <h3 className="mt-4 text-lg font-bold text-slate-900">
+            Building our curated Agent Skills shelf
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+            We are adding verified, high-quality skills one by one rather than bulk-importing
+            untested lists. Have a standout skill or workflow pack to recommend?
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/submit"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
+            >
+              <span>Submit a Skill</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/category/mcp-servers"
+              className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-indigo-300 transition-colors"
+            >
+              Browse MCP Servers
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
